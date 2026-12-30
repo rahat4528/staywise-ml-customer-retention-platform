@@ -8,6 +8,7 @@ import type { PredictResponse, ScoredRow } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
 import { ErrorPanel, LoadingPanel, RiskBadge, RiskGauge } from "./GlassUI";
 import { FactorChart } from "./FactorChart";
+import { ConfidenceAndOodBadges, SimilarCustomersCard } from "./PredictInsights";
 
 export function ExplainDrawer({
   customer,
@@ -157,6 +158,8 @@ export function ExplainDrawer({
                 </div>
               </div>
 
+              <ConfidenceAndOodBadges prediction={activePrediction} />
+
               <div>
                 <h3 className="mb-2.5 text-sm font-bold" style={{ color: "var(--sw-ink)" }}>
                   Top factors driving this score
@@ -200,6 +203,8 @@ export function ExplainDrawer({
                   ))}
                 </div>
               </div>
+
+              <SimilarCustomersCard prediction={activePrediction} />
 
               <div className="flex flex-wrap gap-2 pt-2">
                 <Link

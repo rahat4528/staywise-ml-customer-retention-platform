@@ -126,19 +126,47 @@ test.describe("StayWise end-to-end user flows", () => {
     // Switch to High profile, then simulate switching contract to Two year (What-If)
     await page.getByRole("button", { name: /High profile/i }).click();
     await expect(page.getByText(/High risk/i).first()).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText(/Score Confidence Range/i).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Similar Past Customers" })).toBeVisible();
+    await page.getByRole("button", { name: /Find smallest change/i }).click();
+    await expect(page.getByText(/change option|already in the Low risk|No combination/i).first()).toBeVisible({ timeout: 15000 });
     await page.locator("#field-Contract").selectOption("Two year");
     await page.getByRole("button", { name: /Predict & Compare/i }).click();
     await expect(page.getByText(/What-If Comparison/i)).toBeVisible({
       timeout: 10000,
     });
 
-    // 6. Model page
+    // 5b. Action Plan page (#1 Budget Optimizer, #4 Risk Groups, #11 Scenario Lab, #3 Campaign Lab)
+    await page.goto("/plan");
+    await expect(
+      page.getByRole("heading", { name: /Retention Action Plan/i })
+    ).toBeVisible();
+    await expect(page.getByText(/Expected net gain/i).first()).toBeVisible({ timeout: 15000 });
+    if (testInfo.project.name === "desktop") {
+      await page.screenshot({
+        path: "../docs/screenshots/action-plan.png",
+        fullPage: true,
+      });
+    }
+    await page.getByRole("tab", { name: /Risk Groups/i }).click();
+    await page.getByRole("button", { name: /Build risk groups/i }).click();
+    await expect(page.getByText(/Plan to test:/i).first()).toBeVisible({ timeout: 20000 });
+    await page.getByRole("tab", { name: /Scenario Lab/i }).click();
+    await page.getByRole("button", { name: /Run portfolio simulation/i }).click();
+    await expect(page.getByText(/Simulation —/i).first()).toBeVisible({ timeout: 15000 });
+    await page.getByRole("tab", { name: /Campaign Lab/i }).click();
+    await page.getByRole("button", { name: /Load synthetic demo/i }).click();
+    await expect(page.getByText(/Synthetic demo data/i).first()).toBeVisible({ timeout: 10000 });
+
+    // 6. Model page (#6 Churn Timing Curves & #10 Fairness Check)
     await page.goto("/model");
     await expect(
       page.getByRole("heading", { name: /Model Performance/i })
     ).toBeVisible();
     await expect(page.getByText("ROC-AUC", { exact: true }).first()).toBeVisible();
     await expect(page.getByText(/Threshold Explorer/i)).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Churn Timing Curves/i })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("heading", { name: /Fairness Check/i })).toBeVisible({ timeout: 15000 });
 
     if (testInfo.project.name === "desktop") {
       await page.waitForTimeout(400);

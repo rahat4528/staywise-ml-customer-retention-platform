@@ -44,6 +44,243 @@ export interface PredictResponse {
   suggestions: RetentionSuggestion[];
   log_odds_check: LogOddsCheck;
   unknown_categories: string[];
+  similar_customers?: SimilarCustomersInfo | null;
+  confidence_range?: ConfidenceRangeInfo | null;
+  unfamiliar_warning?: UnfamiliarWarningInfo | null;
+}
+
+export interface SimilarCustomerItem {
+  customerID: string;
+  distance: number;
+  similarity_score: number;
+  churned: boolean;
+  tenure: number;
+  MonthlyCharges: number;
+  Contract: string;
+  InternetService: string;
+  PaymentMethod: string;
+}
+
+export interface SimilarCustomersInfo {
+  k: number;
+  churned_count: number;
+  stayed_count: number;
+  churn_share_pct: number;
+  avg_distance: number;
+  neighbors: SimilarCustomerItem[];
+  summary: string;
+}
+
+export interface ConfidenceRangeInfo {
+  n_models: number;
+  point_probability_pct: number;
+  low_pct: number;
+  high_pct: number;
+  width_pts: number;
+  low_risk_level: RiskLevel;
+  high_risk_level: RiskLevel;
+  point_risk_level: RiskLevel;
+  is_borderline: boolean;
+  crossed_boundaries: string[];
+  explanation: string;
+}
+
+export interface UnfamiliarWarningInfo {
+  is_unfamiliar: boolean;
+  severity: "normal" | "watch" | "high";
+  neighbor_distance: number;
+  distance_limit_p95: number;
+  distance_limit_p99: number;
+  unknown_categories_count: number;
+  unusual_numbers: string[];
+  reasons: string[];
+  summary: string;
+}
+
+export interface SmallestChangeResult {
+  found: boolean;
+  already_low: boolean;
+  original_probability_pct: number;
+  original_risk_level: RiskLevel;
+  new_probability_pct: number | null;
+  new_risk_level: RiskLevel | null;
+  probability_drop_pts: number;
+  changes: {
+    feature: string;
+    label: string;
+    from_value: string;
+    to_value: string;
+    price_delta: number;
+  }[];
+  estimated_monthly_bill: number;
+  message: string;
+  immutable_fields: string[];
+}
+
+export interface BudgetOptimizeResponse {
+  assumptions: {
+    budget: number;
+    offer_cost: number;
+    success_rate: number;
+    months_kept: number;
+    min_risk_level: string;
+  };
+  selected_count: number;
+  eligible_positive_count: number;
+  total_spend: number;
+  remaining_budget: number;
+  expected_revenue_saved: number;
+  expected_net_gain: number;
+  roi_ratio: number;
+  selected_customers: {
+    customerID: string;
+    risk_level: RiskLevel;
+    probability_pct: number;
+    Contract: string;
+    MonthlyCharges: number;
+    offer_cost: number;
+    expected_saved: number;
+    expected_net_gain: number;
+  }[];
+  curve: { customers: number; spend: number; cumulative_net_gain: number }[];
+  disclaimer: string;
+}
+
+export interface CampaignSplitResponse {
+  total_assigned: number;
+  offer_count: number;
+  control_count: number;
+  offer_avg_risk_pct: number;
+  control_avg_risk_pct: number;
+  risk_balance_diff_pts: number;
+  seed: number;
+  rows: {
+    customerID: string;
+    risk_level: RiskLevel;
+    probability_pct: number;
+    MonthlyCharges: number;
+    Contract: string;
+    group: string;
+    outcome_churned: string;
+  }[];
+  note: string;
+}
+
+export interface CampaignAnalyzeResponse {
+  is_synthetic_demo: boolean;
+  offer: { n: number; churned: number; churn_rate_pct: number };
+  control: { n: number; churned: number; churn_rate_pct: number };
+  difference_pts: number;
+  ci_95_low_pts: number;
+  ci_95_high_pts: number;
+  p_value: number;
+  statistically_significant: boolean;
+  small_sample_warning: boolean;
+  verdict: string;
+  warning_text: string | null;
+}
+
+export interface ClustersResponse {
+  best_k: number;
+  silhouette_score: number;
+  silhouette_scores: { k: number; silhouette: number }[];
+  total_clustered: number;
+  min_risk_level: string;
+  groups: {
+    cluster_id: number;
+    name: string;
+    size: number;
+    share_pct: number;
+    avg_risk_pct: number;
+    monthly_revenue_at_risk: number;
+    top_reasons: { feature: string; label: string; mean_shap: number }[];
+    suggested_action: string;
+    sample_customer_ids: string[];
+  }[];
+  note: string;
+}
+
+export interface SurvivalSummaryRow {
+  group: string;
+  count: number;
+  churned: number;
+  retention_12m_pct: number;
+  retention_24m_pct: number;
+  median_months: number | null;
+}
+
+export interface SurvivalResponse {
+  by_contract: { summary: SurvivalSummaryRow[]; curves: Record<string, number>[] };
+  by_payment_method: { summary: SurvivalSummaryRow[]; curves: Record<string, number>[] };
+  timeline_months: number[];
+  limitation: string;
+}
+
+export interface DriftResponse {
+  rows_checked: number;
+  min_rows_required: number;
+  insufficient_rows: boolean;
+  changed_count: number;
+  watch_count: number;
+  stable_count: number;
+  overall_status: "insufficient_data" | "stable" | "watch" | "changed";
+  thresholds: { stable: string; watch: string; changed: string };
+  columns: {
+    column: string;
+    label: string;
+    type: string;
+    psi: number;
+    status: "stable" | "watch" | "changed";
+  }[];
+  note: string;
+}
+
+export interface FairnessAuditResponse {
+  audits: Record<
+    string,
+    {
+      title: string;
+      groups: {
+        group: string;
+        size: number;
+        recall_pct: number;
+        false_alarm_pct: number;
+        precision_pct: number;
+        flagged_pct: number;
+      }[];
+      recall_gap_pts: number;
+      false_alarm_gap_pts: number;
+      precision_gap_pts: number;
+    }
+  >;
+  note: string;
+}
+
+export interface ScenarioResponse {
+  is_simulation: boolean;
+  matched_customers: number;
+  expected_adopters: number;
+  change?: {
+    feature: string;
+    label: string;
+    value: string;
+    adoption_rate_pct: number;
+    price_delta: number;
+  };
+  before: { avg_risk_pct: number; high_risk_count: number; monthly_revenue_at_risk: number };
+  after: { avg_risk_pct: number; high_risk_count: number; monthly_revenue_at_risk: number };
+  delta: { avg_risk_pts: number; high_risk_count: number; monthly_revenue_at_risk: number };
+  disclaimer: string;
+}
+
+export interface MapperSuggestResponse {
+  source_columns: string[];
+  required_targets: string[];
+  optional_targets: string[];
+  suggested_column_map: Record<string, string | null>;
+  suggested_value_map: Record<string, Record<string, string>>;
+  row_count: number;
+  preview: Record<string, string>[];
 }
 
 export interface CustomerProfile {

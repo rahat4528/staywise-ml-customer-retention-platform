@@ -20,6 +20,7 @@ import {
   LoadingPanel,
   RiskBadge,
 } from "@/components/GlassUI";
+import { DataDriftCard, SmartMapperCard } from "@/components/DataAdvancedCards";
 
 export default function DataPage() {
   const {
@@ -235,6 +236,19 @@ export default function DataPage() {
           </div>
         ) : null}
       </GlassCard>
+
+      {/* #12 Smart Column Mapper */}
+      <SmartMapperCard
+        onMapped={(res, filename) => {
+          applyUploadedDataset(res, filename);
+          setUploadSuccess(
+            `Mapped and scored ${formatNumber(res.quality.valid_rows_scored)} customer(s) from "${filename}".`
+          );
+        }}
+      />
+
+      {/* #9 Data Drift Monitor */}
+      <DataDriftCard rows={rows} isUploaded={isUploaded} />
 
       {/* Quality Report + Column Checklist */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">

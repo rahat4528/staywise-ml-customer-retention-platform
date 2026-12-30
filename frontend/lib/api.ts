@@ -1,9 +1,19 @@
 import type {
   BatchScoreResponse,
+  BudgetOptimizeResponse,
+  CampaignAnalyzeResponse,
+  CampaignSplitResponse,
+  ClustersResponse,
   CustomerProfile,
+  DriftResponse,
+  FairnessAuditResponse,
+  MapperSuggestResponse,
   ModelResponse,
   PredictResponse,
+  ScenarioResponse,
   SchemaResponse,
+  SmallestChangeResult,
+  SurvivalResponse,
 } from "./types";
 
 export const API_BASE_URL = (
@@ -118,4 +128,131 @@ export async function uploadBatchCsv(file: File): Promise<BatchScoreResponse> {
 
 export function getTemplateDownloadUrl(): string {
   return `${API_BASE_URL}/api/sample/template`;
+}
+
+// --- Advanced 12-Feature Endpoints ---
+export async function findSmallestChange(
+  profile: CustomerProfile,
+  priceDeltas?: Record<string, Record<string, number>>,
+  maxChanges = 3
+): Promise<SmallestChangeResult> {
+  return fetchJson<SmallestChangeResult>("/api/smallest-change", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      profile,
+      price_deltas: priceDeltas ?? null,
+      max_changes: maxChanges,
+    }),
+  });
+}
+
+export async function optimizeBudget(payload: {
+  budget: number;
+  offer_cost: number;
+  success_rate: number;
+  months_kept: number;
+  min_risk_level: string;
+  rows?: CustomerProfile[] | null;
+}): Promise<BudgetOptimizeResponse> {
+  return fetchJson<BudgetOptimizeResponse>("/api/budget-optimize", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function createCampaignSplit(payload: {
+  sample_size: number;
+  seed: number;
+  risk_filter: string;
+  rows?: CustomerProfile[] | null;
+}): Promise<CampaignSplitResponse> {
+  return fetchJson<CampaignSplitResponse>("/api/campaign/split", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function analyzeCampaignCsv(file: File): Promise<CampaignAnalyzeResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+  return fetchJson<CampaignAnalyzeResponse>("/api/campaign/analyze", {
+    method: "POST",
+    body: formData,
+  });
+}
+
+export async function getCampaignDemo(): Promise<CampaignAnalyzeResponse> {
+  return fetchJson<CampaignAnalyzeResponse>("/api/campaign/demo");
+}
+
+export async function getReasonClusters(payload: {
+  min_risk_level: string;
+  rows?: CustomerProfile[] | null;
+}): Promise<ClustersResponse> {
+  return fetchJson<ClustersResponse>("/api/clusters", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getSurvivalCurves(): Promise<SurvivalResponse> {
+  return fetchJson<SurvivalResponse>("/api/survival");
+}
+
+export async function getDataDrift(rows?: CustomerProfile[] | null): Promise<DriftResponse> {
+  return fetchJson<DriftResponse>("/api/drift", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ rows: rows ?? null }),
+  });
+}
+
+export async function getFairnessAudit(): Promise<FairnessAuditResponse> {
+  return fetchJson<FairnessAuditResponse>("/api/fairness");
+}
+
+export async function runScenario(payload: {
+  filter_contract?: string;
+  filter_risk?: string;
+  filter_internet?: string;
+  filter_payment?: string;
+  change_feature: string;
+  change_value: string;
+  adoption_rate: number;
+  price_delta?: number | null;
+  rows?: CustomerProfile[] | null;
+}): Promise<ScenarioResponse> {
+  return fetchJson<ScenarioResponse>("/api/scenario", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function suggestCsvMapping(file: File): Promise<MapperSuggestResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+  return fetchJson<MapperSuggestResponse>("/api/mapper/suggest", {
+    method: "POST",
+    body: formData,
+  });
+}
+
+export async function applyCsvMapping(
+  file: File,
+  columnMap: Record<string, string>,
+  valueMap: Record<string, Record<string, string>>
+): Promise<BatchScoreResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("column_map_json", JSON.stringify(columnMap));
+  formData.append("value_map_json", JSON.stringify(valueMap));
+  return fetchJson<BatchScoreResponse>("/api/mapper/apply", {
+    method: "POST",
+    body: formData,
+  });
 }

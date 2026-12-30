@@ -25,6 +25,10 @@ METRICS_PATH = ARTIFACTS_DIR / "metrics.json"
 DATA_REPORT_PATH = ARTIFACTS_DIR / "data_report.json"
 EXPLAINER_PATH = ARTIFACTS_DIR / "explainer.joblib"
 SAMPLE_PROFILES_PATH = ARTIFACTS_DIR / "sample_profiles.json"
+ADVANCED_PATH = ARTIFACTS_DIR / "advanced.joblib"
+SURVIVAL_PATH = ARTIFACTS_DIR / "survival.json"
+FAIRNESS_PATH = ARTIFACTS_DIR / "fairness.json"
+DRIFT_BASELINE_PATH = ARTIFACTS_DIR / "drift_baseline.json"
 
 # Modeling constants
 RANDOM_SEED = 42

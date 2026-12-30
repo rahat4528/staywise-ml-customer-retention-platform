@@ -1,4 +1,4 @@
-"""Training entrypoint for StayWise.
+"""Training entrypoint for StayWise (base model + all advanced artifacts).
 
 Run from backend/:
     python train.py
@@ -11,9 +11,10 @@ import sys
 from pathlib import Path
 
 import joblib
+import numpy as np
 import pandas as pd
+from sklearn.model_selection import train_test_split
 
-# Allow running directly as `python train.py` from backend/
 BACKEND_DIR = Path(__file__).resolve().parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
@@ -21,6 +22,12 @@ if str(BACKEND_DIR) not in sys.path:
 from app import config
 from app.data import build_data_review_report, load_sample_dataset
 from app.explain import ChurnExplainer
+from app.features_core import fit_bootstrap_ensemble, fit_neighbor_and_ood_index
+from app.features_monitoring import (
+    build_drift_baseline,
+    compute_churn_timing_curves,
+    compute_fairness_audit,
+)
 from app.model import train_and_evaluate
 
 
@@ -186,12 +193,62 @@ def main() -> None:
     for sp in sample_profiles:
         print(f"   {sp['name']}: {sp['verified_probability'] * 100:.1f}% -> {sp['verified_risk_level']} risk")
 
-    print("5. Saving artifacts...")
+    # Recreate the exact stratified split for training-only advanced artifacts
+    y_arr = y.astype(int).to_numpy()
+    idx_train, idx_test = train_test_split(
+        np.arange(len(cleaned_df)),
+        test_size=config.TEST_SIZE,
+        stratify=y_arr,
+        random_state=config.RANDOM_SEED,
+    )
+    train_df = cleaned_df.iloc[idx_train].reset_index(drop=True)
+    test_df = cleaned_df.iloc[idx_test].reset_index(drop=True)
+    y_train = y_arr[idx_train]
+    y_test = y_arr[idx_test]
+
+    print("5. Training 100 bootstrap models (#7 Score Confidence Range)...")
+    bootstrap = fit_bootstrap_ensemble(
+        X_train_transformed,
+        y_train,
+        best_C=metrics["best_C"],
+        n_models=100,
+        seed=config.RANDOM_SEED,
+    )
+
+    print("6. Building NearestNeighbors & OOD index (#5 Similar Customers & #8 Unfamiliar Warning)...")
+    neighbor_bundle = fit_neighbor_and_ood_index(
+        train_df,
+        X_train_transformed,
+        y_train,
+        train_ids=train_df[config.ID_COL].astype(str).tolist(),
+    )
+    print(f"   OOD distance limits: p95={neighbor_bundle['dist_p95']:.3f}, p99={neighbor_bundle['dist_p99']:.3f}")
+
+    print("7. Building Data Drift PSI baseline (#9)...")
+    drift_baseline = build_drift_baseline(train_df)
+
+    print("8. Computing Kaplan-Meier Churn Timing Curves (#6, lifelines)...")
+    survival_data = compute_churn_timing_curves(cleaned_df)
+
+    print("9. Running Fairness Check (#10, fairlearn MetricFrame)...")
+    test_proba = best_pipeline.predict_proba(test_df[config.FEATURE_COLUMNS])[:, 1]
+    test_preds = (test_proba >= metrics["selected_threshold"]).astype(int)
+    fairness_data = compute_fairness_audit(test_df, y_test, test_preds)
+
+    print("10. Saving all artifacts...")
     joblib.dump(best_pipeline, config.MODEL_PATH)
     joblib.dump(explainer, config.EXPLAINER_PATH)
+    joblib.dump(
+        {"bootstrap": bootstrap, "neighbors": neighbor_bundle},
+        config.ADVANCED_PATH,
+        compress=3,
+    )
     config.METRICS_PATH.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
     config.SAMPLE_PROFILES_PATH.write_text(json.dumps(sample_profiles, indent=2), encoding="utf-8")
-    print(f"   Saved model, explainer, metrics, data_report, sample_profiles in {config.ARTIFACTS_DIR}")
+    config.SURVIVAL_PATH.write_text(json.dumps(survival_data, indent=2), encoding="utf-8")
+    config.FAIRNESS_PATH.write_text(json.dumps(fairness_data, indent=2), encoding="utf-8")
+    config.DRIFT_BASELINE_PATH.write_text(json.dumps(drift_baseline, indent=2), encoding="utf-8")
+    print(f"   Saved all artifacts in {config.ARTIFACTS_DIR}")
 
 
 if __name__ == "__main__":

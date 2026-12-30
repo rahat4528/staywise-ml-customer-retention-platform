@@ -22,6 +22,7 @@ import {
   HowToRead,
   LoadingPanel,
 } from "@/components/GlassUI";
+import { ChurnTimingAndFairnessCards } from "@/components/ModelAdvancedCards";
 
 export default function ModelPage() {
   const { modelInfo, loading, wakingUp, error, isOffline, reload } = useDataset();
@@ -384,6 +385,9 @@ export default function ModelPage() {
           </div>
         </GlassCard>
       </div>
+
+      {/* #6 Churn Timing Curves & #10 Fairness Check */}
+      <ChurnTimingAndFairnessCards />
 
       {/* Global Feature Importance + Limitations */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-5">

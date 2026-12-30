@@ -24,6 +24,11 @@ import {
   RiskGauge,
 } from "@/components/GlassUI";
 import { FactorChart } from "@/components/FactorChart";
+import {
+  ConfidenceAndOodBadges,
+  SimilarCustomersCard,
+  SmallestChangeCard,
+} from "@/components/PredictInsights";
 
 function PredictContent() {
   const searchParams = useSearchParams();
@@ -498,7 +503,24 @@ function PredictContent() {
                     </div>
                   </div>
                 ) : null}
+
+                {/* #7 Score Confidence Range & #8 Unfamiliar Customer Warning */}
+                <div className="mt-5">
+                  <ConfidenceAndOodBadges prediction={result} />
+                </div>
               </GlassCard>
+
+              {/* #2 Smallest-Change Finder */}
+              <SmallestChangeCard
+                profile={profile}
+                onApplyChanges={(next) => {
+                  setProfile(next);
+                  void runPrediction(next, false);
+                }}
+              />
+
+              {/* #5 Similar-Customer Evidence */}
+              <SimilarCustomersCard prediction={result} />
 
               {/* SHAP Factor Breakdown */}
               <GlassCard className="p-5">

@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   Menu,
   SlidersHorizontal,
+  Sparkles,
   Users,
   X,
 } from "lucide-react";
@@ -19,7 +20,8 @@ import { useDataset } from "@/lib/dataset-context";
 const NAV_ITEMS = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
   { href: "/customers", label: "Customers", icon: Users },
-  { href: "/predict", label: "Predict & Explain", icon: SlidersHorizontal },
+  { href: "/predict", label: "Predict", icon: SlidersHorizontal },
+  { href: "/plan", label: "Action Plan", icon: Sparkles },
   { href: "/data", label: "Data", icon: Database },
   { href: "/model", label: "Model", icon: BarChart3 },
 ];

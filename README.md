@@ -29,6 +29,25 @@ I independently developed StayWise to explore how machine learning can help busi
 | --- | --- |
 | ![StayWise Predict & Explain](docs/screenshots/predict.png) | ![StayWise Model Performance](docs/screenshots/model.png) |
 
+| Retention Action Plan (Budget, Groups, Scenarios, Campaign Lab) |
+| --- |
+| ![StayWise Action Plan](docs/screenshots/action-plan.png) |
+
+## 12 Standout Retention & Trust Features
+
+- **Retention Budget Optimizer** — ranks positive net-gain customers within your budget (`risk × success rate × monthly charge × months kept − offer cost`), editable assumptions, cumulative ROI chart, and CSV export.
+- **Smallest-Change Finder** — searches 1, 2, then 3 valid changes across contract, payment, and services with editable price rules (never changes demographics or account history).
+- **Campaign Test Lab** — risk-stratified randomized offer/control split with CSV export/upload, Fisher exact p-value, 95% confidence interval, small-sample warning, and a labeled synthetic demo.
+- **Reason-Based Risk Groups** — K-Means clustering on grouped SHAP values (`k = 2–6` chosen by silhouette score) with plain-English names, sizes, revenue at risk, and action plans.
+- **Similar-Customer Evidence** — k-nearest neighbors search on training data showing the 5 closest past accounts and how many left (excluding the customer themselves).
+- **Churn Timing Curves** — `lifelines` Kaplan–Meier retention curves by contract and payment method with explicit snapshot-data limitation notice.
+- **Score Confidence Range** — 100 bootstrap Logistic Regression models producing a 5th–95th percentile range and automatic **"Borderline"** flag when crossing 30% or 60%.
+- **Unfamiliar Customer Warning** — flags profiles beyond training neighbor-distance limits (`p95 = 2.489`, `p99 = 2.640`), with unknown categories, or extreme numeric tails.
+- **Data Drift Monitor** — Population Stability Index (PSI) per column vs training data (`Stable <0.10`, `Watch 0.10–0.24`, `Changed 0.25+`) with minimum 50-row warning.
+- **Fairness Check** — `fairlearn` `MetricFrame` comparing recall, false alarms, and precision by gender and senior citizen status on the held-out test set (surfaces a 24.7 pt false-alarm gap on Senior Citizens; never claims the model is "fair").
+- **Portfolio Scenario Lab** — simulates applying a change rule across a filtered segment at an adjustable adoption rate, rescoring before/after risk and revenue at risk.
+- **Smart Column Mapper** — `difflib`-suggested column and category mappings for messy CSVs, blocking missing or duplicate mappings before scoring.
+
 ## Real Model Metrics
 
 Evaluated on a held-out **20% stratified test split** (1,409 of 7,043 rows, random seed `42`) from the **IBM Telco Customer Churn** dataset (source: [IBM/telco-customer-churn-on-icp4d](https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv)).
@@ -95,6 +114,18 @@ staywise-ml-customer-retention-platform/
 | `GET` | `/api/model` (alias `/api/metrics`) | Metrics, curves, confusion matrix, baseline, threshold sweep, SHAP importance |
 | `POST` | `/api/predict` (alias `/api/explain`) | Single-customer prediction, SHAP explanation, log-odds check, retention ideas |
 | `POST` | `/api/score-batch` | In-memory CSV upload scoring (max 5 MB, 10,000 rows; never saved to disk) |
+| `POST` | `/api/smallest-change` | Smallest 1–3 valid actionable changes with editable price rules |
+| `POST` | `/api/budget-optimize` | Expected net-gain customer selection strictly within budget |
+| `POST` | `/api/campaign/split` | Risk-stratified offer vs control campaign split |
+| `POST` | `/api/campaign/analyze` | Analyze uploaded campaign outcomes (Fisher exact p-value, 95% CI) |
+| `GET` | `/api/campaign/demo` | Clearly labeled synthetic campaign outcome demo |
+| `POST` | `/api/clusters` | K-Means reason-based risk groups on grouped SHAP values |
+| `GET` | `/api/survival` | Kaplan–Meier churn timing curves by contract and payment method |
+| `POST` | `/api/drift` | Population Stability Index (PSI) drift check vs training data |
+| `GET` | `/api/fairness` | Fairlearn group performance audit by gender and senior status |
+| `POST` | `/api/scenario` | Portfolio-wide simulation with adoption rate |
+| `POST` | `/api/mapper/suggest` | Suggest column & category mappings via `difflib` |
+| `POST` | `/api/mapper/apply` | Validate and apply confirmed column/value mappings |
 
 ## Local Setup
 
