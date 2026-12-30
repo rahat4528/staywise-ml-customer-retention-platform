@@ -2,9 +2,11 @@
 
 > Explainable customer churn dashboard using Logistic Regression, SHAP, FastAPI, and Next.js.
 
+**Live App:** [https://staywise-plum.vercel.app](https://staywise-plum.vercel.app) · **API:** [https://staywise-api-rfjo.onrender.com/health](https://staywise-api-rfjo.onrender.com/health) *(Render free tier sleeps after 15 min idle — the UI shows "Waking up the server…" automatically.)*
+
 ## About
 
-I independently developed StayWise to explore how machine learning can help businesses understand customer behavior and identify customers who may be at risk of leaving. I also redesigned the web application with an Apple-inspired Liquid Glass interface.
+I independently developed StayWise to explore how machine learning can help businesses understand customer behavior and identify customers who may be at risk of leaving. I also redesigned the web application with an Apple-inspired Liquid Glass interface and deployed it as a live web application.
 
 *(Repo: `staywise-ml-customer-retention-platform`)*
 

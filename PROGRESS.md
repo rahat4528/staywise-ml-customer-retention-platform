@@ -30,4 +30,7 @@ Build Order: `5, 7, 8, 2, 1, 3, 4, 6, 9, 10, 11, 12`
 - [x] `npx playwright test` — **4/4 passed** (desktop 1440×900 + mobile Pixel 5, 0 unexpected console errors)
 - [x] README updated with all 12 features, real metrics, and screenshots
 - [x] Pushed to GitHub (`https://github.com/rahat4528/staywise-ml-customer-retention-platform`)
-- [ ] Live deploy (**blocked on `render login`** for Render backend; Vercel CLI already authenticated as `rahat69x`)
+- [x] Live deploy complete:
+  - Frontend (Vercel): `https://staywise-plum.vercel.app`
+  - Backend (Render free tier): `https://staywise-api-rfjo.onrender.com`
+  - Live `/health` + CORS verified; live Playwright E2E **4/4 passed** (desktop + mobile, 0 unexpected console errors)
